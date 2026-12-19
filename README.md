@@ -1,6 +1,6 @@
 # @jwala.ev follower count
 
-Every 12 hours a GitHub Action asks Instagram's official Graph API for the follower count of @jwala.ev and saves it in `followers.json`. The Jwala EV phone widget reads that file.
+Every hour a GitHub Action asks Instagram's official Graph API for the follower count of @jwala.ev and saves it in `followers.json`. The Jwala EV phone widget reads that file.
 
 `followers.json` holds only the public count, the post count and the time. Your access key stays in GitHub's secret store and is never written to any file.
 
