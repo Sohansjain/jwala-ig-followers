@@ -1,0 +1,41 @@
+name: Update follower count
+
+on:
+  schedule:
+    - cron: "17 */12 * * *" # every 12 hours (00:17 and 12:17 UTC = 5:47 AM and 5:47 PM IST)
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ask Instagram for the follower count
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_ACCOUNT_ID: "17841415349057473" # @jwala.ev
+          API_VERSION: "v26.0"
+        run: |
+          if [ -z "$IG_TOKEN" ]; then
+            echo "::error::Add the IG_TOKEN secret first (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          curl -sS --fail-with-body -G "https://graph.facebook.com/${API_VERSION}/${IG_ACCOUNT_ID}" \
+            --data-urlencode "fields=username,followers_count,media_count" \
+            --data-urlencode "access_token=${IG_TOKEN}" -o reply.json || { echo "::error::Instagram refused:"; jq '.error | {message, type, code}' reply.json || true; exit 1; }
+          jq -e '.followers_count | numbers' reply.json > /dev/null || { echo "::error::No follower count in the reply"; exit 1; }
+          jq '{username, followers: .followers_count, posts: .media_count, at: (now | todate)}' reply.json > followers.json
+          rm reply.json
+          cat followers.json
+
+      - name: Save it
+        run: |
+          git config user.name "follower-bot"
+          git config user.email "follower-bot@users.noreply.github.com"
+          git add followers.json
+          git commit -m "Followers: $(jq .followers followers.json)" || exit 0
+          git push
