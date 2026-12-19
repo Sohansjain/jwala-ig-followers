@@ -18,7 +18,7 @@ jobs:
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_ACCOUNT_ID: "17841415349057473" # @jwala.ev
-          API_VERSION: "v26.0"
+          API_VERSION: "v27.0"
         run: |
           if [ -z "$IG_TOKEN" ]; then
             echo "::error::Add the IG_TOKEN secret first (Settings > Secrets and variables > Actions)."
