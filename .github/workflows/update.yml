@@ -7,6 +7,9 @@ on:
   schedule:
     - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"
   workflow_dispatch: # lets you run it by hand from the Actions tab (always saves)
+  push: # a change to the file .refresh asks for a count now (always saves)
+    branches: [main]
+    paths: [".refresh"]
 
 permissions:
   contents: write
